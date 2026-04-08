@@ -1,0 +1,31 @@
+﻿@model OrderViewInfo
+@{
+    Layout = null;
+}
+<form method="post" action="@Url.Action("Finish", "Order", new { id = Model.OrderID })">
+    @Html.AntiForgeryToken()
+    <div class="modal-header text-bg-success">
+        <strong class="modal-title">Hoàn tất đơn hàng</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+
+    <div class="modal-body">
+        <input type="hidden" name="id" value="@Model.OrderID" />
+        <div class="alert alert-success d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            Khách hàng đã xác nhận nhận hàng. Bạn có chắc chắn muốn hoàn tất đơn hàng này?
+        </div>
+
+        <div class="mb-0">
+            <strong>Thời điểm khách xác nhận nhận hàng:</strong>
+            @(Model.FinishedTime.HasValue? Model.FinishedTime.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-circle"></i> Xác nhận hoàn tất
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+    </div>
+</form>

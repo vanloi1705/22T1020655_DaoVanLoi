@@ -1,0 +1,161 @@
+﻿@{
+    var userData = User.GetUserData();
+    bool canManageData = userData?.Roles?.Contains(WebUserRoles.Administrator) == true
+                         || userData?.Roles?.Contains(WebUserRoles.DataManager) == true;
+    bool canManageSales = userData?.Roles?.Contains(WebUserRoles.Administrator) == true
+                          || userData?.Roles?.Contains(WebUserRoles.Sales) == true;
+}
+
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+        <a asp-controller="Home" asp-action="Index" class="brand-link">
+            <img src="~/lib/adminlte/assets/img/AdminLTELogo.png" alt="Logo" class="brand-image opacity-75 shadow" />
+            <span class="brand-text fw-light">DVL Shop</span>
+        </a>
+    </div>
+
+    <div class="sidebar-wrapper">
+        <nav class="mt-2">
+            <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="navigation" data-accordion="false" id="navigation">
+                <li class="nav-item">
+                    <a asp-controller="Home" asp-action="Index" class="nav-link">
+                        <i class="nav-icon bi bi-speedometer2"></i>
+                        <p>Trang chủ</p>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-open">
+                    <a href="#" class="nav-link active">
+                        <i class="nav-icon bi bi-archive"></i>
+                        <p>
+                            Quản lý dữ liệu
+                            <i class="nav-arrow bi bi-chevron-right"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a asp-controller="Supplier" asp-action="Index" class="nav-link">
+                                <i class="nav-icon bi bi-truck"></i>
+                                <p>
+                                    Nhà cung cấp
+                                    @if (!canManageData)
+                                    {
+                                        <small class="text-warning ms-1">(không quyền)</small>
+                                    }
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Customer" asp-action="Index" class="nav-link">
+                                <i class="nav-icon bi bi-people"></i>
+                                <p>
+                                    Khách hàng
+                                    @if (!canManageData)
+                                    {
+                                        <small class="text-warning ms-1">(không quyền)</small>
+                                    }
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Shipper" asp-action="Index" class="nav-link">
+                                <i class="nav-icon bi bi-bicycle"></i>
+                                <p>
+                                    Người giao hàng
+                                    @if (!canManageData)
+                                    {
+                                        <small class="text-warning ms-1">(không quyền)</small>
+                                    }
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Employee" asp-action="Index" class="nav-link">
+                                <i class="nav-icon bi bi-people-fill"></i>
+                                <p>
+                                    Nhân viên
+                                    @if (!canManageData)
+                                    {
+                                        <small class="text-warning ms-1">(không quyền)</small>
+                                    }
+                                </p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item menu-open">
+                    <a href="#" class="nav-link active">
+                        <i class="nav-icon bi bi-box-seam"></i>
+                        <p>
+                            Quản lý hàng hóa
+                            <i class="nav-arrow bi bi-chevron-right"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a asp-controller="Category" asp-action="Index" class="nav-link">
+                                <i class="nav-icon bi bi-collection"></i>
+                                <p>
+                                    Loại hàng
+                                    @if (!canManageData)
+                                    {
+                                        <small class="text-warning ms-1">(không quyền)</small>
+                                    }
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Product" asp-action="Index" class="nav-link">
+                                <i class="nav-icon bi bi-boxes"></i>
+                                <p>
+                                    Mặt hàng
+                                    @if (!canManageData)
+                                    {
+                                        <small class="text-warning ms-1">(không quyền)</small>
+                                    }
+                                </p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item menu-open">
+                    <a href="#" class="nav-link active">
+                        <i class="nav-icon bi bi-cash-stack"></i>
+                        <p>
+                            Quản lý bán hàng
+                            <i class="nav-arrow bi bi-chevron-right"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a asp-controller="Order" asp-action="Create" class="nav-link">
+                                <i class="nav-icon bi bi-cart-plus"></i>
+                                <p>
+                                    Lập đơn hàng
+                                    @if (!canManageSales)
+                                    {
+                                        <small class="text-warning ms-1">(không quyền)</small>
+                                    }
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Order" asp-action="Index" class="nav-link">
+                                <i class="nav-icon bi bi-receipt"></i>
+                                <p>
+                                    Quản lý đơn hàng
+                                    @if (!canManageSales)
+                                    {
+                                        <small class="text-warning ms-1">(không quyền)</small>
+                                    }
+                                </p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</aside>

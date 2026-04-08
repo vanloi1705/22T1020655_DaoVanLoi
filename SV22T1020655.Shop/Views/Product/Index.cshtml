@@ -1,0 +1,175 @@
+﻿@using SV22T1020655.Models
+@model SV22T1020655.Shop.Models.ProductListViewModel
+
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var products = Model?.Products?.DataItems ?? new List<Product>();
+    var categories = Model?.Categories ?? new List<Category>();
+}
+
+<div class="page-title-wrap mb-4">
+    <h1 class="mb-2">Danh sách sản phẩm</h1>
+    <p class="text-muted mb-0">Tìm kiếm và lọc sản phẩm theo tên, loại hàng và khoảng giá.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="filter-card">
+            <h5 class="mb-3">Bộ lọc sản phẩm</h5>
+            <form method="get" asp-action="Index">
+                <div class="mb-3">
+                    <label class="form-label">Tên sản phẩm</label>
+                    <input type="text" class="form-control" name="searchValue" value="@Model?.SearchValue" placeholder="Nhập tên..." />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Loại hàng</label>
+                    <select class="form-select" name="categoryID">
+                        <option value="0">Tất cả loại hàng</option>
+                        @foreach (var item in categories)
+                        {
+                            if (item.CategoryID == Model?.CategoryID)
+                            {
+                                <option value="@item.CategoryID" selected>@item.CategoryName</option>
+                            }
+                            else
+                            {
+                                <option value="@item.CategoryID">@item.CategoryName</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Giá từ</label>
+                        <input type="number" class="form-control" name="minPrice" value="@Model?.MinPrice" min="0" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Đến</label>
+                        <input type="number" class="form-control" name="maxPrice" value="@Model?.MaxPrice" min="0" />
+                    </div>
+                </div>
+
+                <button class="btn btn-dark w-100 mb-2">
+                    <i class="bi bi-search me-2"></i>Tìm kiếm
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary w-100">Đặt lại</a>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="products-toolbar mb-3">
+            <div class="text-muted">
+                Tìm thấy <strong>@(Model?.Products?.RowCount ?? 0)</strong> sản phẩm
+            </div>
+        </div>
+
+        <div class="row g-4">
+            @if (products.Any())
+            {
+                @foreach (var item in products)
+                {
+                    var image = string.IsNullOrWhiteSpace(item.Photo) ? "nophoto.png" : item.Photo;
+
+                    <div class="col-md-6 col-xl-4">
+                        <div class="product-card h-100">
+                            <a asp-action="Details" asp-route-id="@item.ProductID" class="product-image-wrap">
+                                <img src="~/images/products/@image" alt="@item.ProductName" class="product-image" />
+                            </a>
+
+                            <div class="product-card-body">
+                                <h5 class="product-title">
+                                    <a asp-action="Details" asp-route-id="@item.ProductID">
+                                        @item.ProductName
+                                    </a>
+                                </h5>
+
+                                <div class="product-meta mb-3">
+                                    <span class="price">@($"{item.Price:N0} đ")</span>
+                                </div>
+
+                                <div class="product-actions">
+                                    <a asp-action="Details" asp-route-id="@item.ProductID" class="btn btn-outline-dark">
+                                        Chi tiết
+                                    </a>
+                                    <button type="button" class="btn btn-primary add-to-cart-btn" data-product-id="@item.ProductID" data-quantity="1">
+                                        Thêm giỏ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="empty-box">
+                        <i class="bi bi-inboxes"></i>
+                        <h4>Không tìm thấy sản phẩm phù hợp</h4>
+                        <p>Hãy thử thay đổi từ khóa hoặc điều kiện lọc.</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Model?.Products != null && Model.Products.PageCount > 1)
+        {
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    @foreach (var pageItem in Model.Products.GetDisplayPages())
+                    {
+                        if (pageItem.Page == 0)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item @(pageItem.IsCurrent ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@pageItem.Page"
+                                   asp-route-searchValue="@Model.SearchValue"
+                                   asp-route-categoryID="@Model.CategoryID"
+                                   asp-route-minPrice="@Model.MinPrice"
+                                   asp-route-maxPrice="@Model.MaxPrice">
+                                    @pageItem.Page
+                                </a>
+                            </li>
+                        }
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function addToCartAjax(productId, quantity) {
+            const response = await fetch('/Cart/AddToCartAjax', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                },
+                body: new URLSearchParams({ productID: productId, quantity: quantity })
+            });
+
+            const result = await response.json();
+            if (!result.success) return;
+
+            const badge = document.querySelector('.cart-badge');
+            if (badge) badge.textContent = result.cartCount;
+        }
+
+        document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                addToCartAjax(this.dataset.productId, this.dataset.quantity || 1);
+            });
+        });
+    </script>
+}

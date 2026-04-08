@@ -1,0 +1,181 @@
+﻿@using SV22T1020655.Models
+@model SV22T1020655.Shop.Models.HomeViewModel
+
+@{
+    ViewData["Title"] = "Trang chủ";
+    var products = Model?.Products?.DataItems ?? new List<Product>();
+    var categories = Model?.Categories ?? new List<Category>();
+}
+
+<section class="hero-section">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <div class="hero-content">
+                <span class="hero-badge">Mua sắm tiện lợi mỗi ngày</span>
+                <h1>Khám phá sản phẩm phù hợp với nhu cầu của bạn</h1>
+                <p>
+                    Tìm kiếm nhanh, xem chi tiết rõ ràng, thêm vào giỏ và đặt hàng thuận tiện
+                    trên một giao diện đơn giản nhưng đầy đủ chức năng.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-primary btn-lg rounded-pill px-4">
+                        Xem sản phẩm
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-dark btn-lg rounded-pill px-4">
+                        Tạo tài khoản
+                    </a>
+                </div>
+
+                <div class="hero-stats">
+                    <div>
+                        <strong>@categories.Count+</strong>
+                        <span>Danh mục</span>
+                    </div>
+                    <div>
+                        <strong>@(Model?.Products?.RowCount ?? 0)+</strong>
+                        <span>Sản phẩm</span>
+                    </div>
+                    <div>
+                        <strong>24/7</strong>
+                        <span>Đặt hàng</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="hero-search-card">
+                <h4>Tìm sản phẩm nhanh</h4>
+                <form method="get" asp-controller="Product" asp-action="Index" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Tên sản phẩm</label>
+                        <input type="text" class="form-control" name="searchValue" placeholder="Nhập tên sản phẩm..." />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Loại hàng</label>
+                        <select class="form-select" name="categoryID">
+                            <option value="0">Tất cả loại hàng</option>
+                            @foreach (var item in categories)
+                            {
+                                <option value="@item.CategoryID">@item.CategoryName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Giá từ</label>
+                        <input type="number" class="form-control" name="minPrice" min="0" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Đến</label>
+                        <input type="number" class="form-control" name="maxPrice" min="0" />
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-dark w-100">
+                            <i class="bi bi-search me-2"></i>Tìm kiếm
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="section-heading">
+        <div>
+            <h2>Danh mục nổi bật</h2>
+            <p>Chọn nhanh loại hàng để lọc đúng nhu cầu.</p>
+        </div>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">Xem tất cả</a>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var item in categories.Take(8))
+        {
+            <div class="col-md-6 col-xl-3">
+                <a class="category-card text-decoration-none"
+                   asp-controller="Product"
+                   asp-action="Index"
+                   asp-route-categoryID="@item.CategoryID">
+                    <div class="category-icon">
+                        <i class="bi bi-grid"></i>
+                    </div>
+                    <h5>@item.CategoryName</h5>
+                    <p>@item.Description</p>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="section-heading">
+        <div>
+            <h2>Sản phẩm nổi bật</h2>
+            <p>Ưu tiên hiển thị hình ảnh rõ ràng và thao tác mua hàng nhanh.</p>
+        </div>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">Tất cả sản phẩm</a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var item in products.Take(8))
+        {
+            var image = string.IsNullOrWhiteSpace(item.Photo) ? "nophoto.png" : item.Photo;
+
+            <div class="col-md-6 col-xl-3">
+                <div class="product-card h-100">
+                    <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductID" class="product-image-wrap">
+                        <img src="~/images/products/@image" alt="@item.ProductName" class="product-image" />
+                    </a>
+
+                    <div class="product-card-body">
+                        <h5 class="product-title">
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductID">
+                                @item.ProductName
+                            </a>
+                        </h5>
+
+                        <div class="product-meta">
+                            <span class="price">@($"{item.Price:N0} đ")</span>
+                        </div>
+
+                        <div class="product-actions">
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductID" class="btn btn-outline-dark">
+                                Chi tiết
+                            </a>
+                            <a asp-controller="Cart" asp-action="AddToCart" asp-route-productID="@item.ProductID" asp-route-quantity="1" class="btn btn-primary">
+                                Thêm giỏ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feature-box">
+                <i class="bi bi-truck"></i>
+                <h5>Đặt hàng nhanh</h5>
+                <p>Thao tác đơn giản từ xem sản phẩm đến checkout.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-box">
+                <i class="bi bi-shield-check"></i>
+                <h5>Theo dõi đơn hàng</h5>
+                <p>Khách hàng có thể xem lịch sử và trạng thái đơn đã đặt.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-box">
+                <i class="bi bi-images"></i>
+                <h5>Ảnh sản phẩm rõ ràng</h5>
+                <p>Hiển thị ảnh trực quan, dễ xem, giống trải nghiệm web bán hàng thực tế.</p>
+            </div>
+        </div>
+    </div>
+</section>

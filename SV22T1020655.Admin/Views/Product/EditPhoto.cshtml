@@ -1,0 +1,112 @@
+﻿@model ProductPhoto
+
+@section PageToolBar {
+    <button type="submit" form="formPhoto" class="btn btn-primary">
+        <i class="bi bi-check-square me-1"></i>
+        Lưu ảnh
+    </button>
+
+    <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+@{
+    var photo = string.IsNullOrWhiteSpace(Model.Photo) ? "nophoto.png" : Model.Photo;
+}
+
+<div class="card card-outline card-info">
+    <div class="card-header">
+        <h4 class="mb-0">Thông tin ảnh mặt hàng</h4>
+    </div>
+
+    <div class="card-body">
+        <form id="formPhoto" method="post" action="~/Product/SavePhoto" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="PhotoID" />
+            <input type="hidden" asp-for="ProductID" />
+            <input type="hidden" asp-for="Photo" />
+            <input type="hidden" id="removePhoto" name="removePhoto" value="false" />
+
+            <div class="row mb-4">
+                <label class="col-sm-3 col-form-label">Chọn ảnh</label>
+                <div class="col-sm-9">
+                    <input type="file"
+                           name="uploadPhoto"
+                           class="form-control"
+                           accept="image/*"
+                           onchange="previewLibraryPhoto(this)" />
+                    <span asp-validation-for="Photo" class="text-danger d-block mt-1"></span>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <label class="col-sm-3 col-form-label">Xem trước</label>
+                <div class="col-sm-9">
+                    <div class="d-flex align-items-start gap-3 flex-wrap">
+                        <div class="border rounded p-2 bg-light">
+                            <img id="imgPreview"
+                                 src="~/images/products/@photo"
+                                 class="img-fluid rounded"
+                                 style="width: 170px; height: 170px; object-fit: contain;"
+                                 onerror="this.src='@Url.Content("~/images/products/nophoto.png")'" />
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="button" class="btn btn-outline-danger" onclick="removeLibraryPhoto()">
+                                <i class="bi bi-trash"></i>
+                                Gỡ ảnh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <label class="col-sm-3 col-form-label">Mô tả ảnh</label>
+                <div class="col-sm-9">
+                    <input type="text"
+                           asp-for="Description"
+                           class="form-control"
+                           placeholder="Ví dụ: Ảnh mặt trước, Ảnh nghiêng..." />
+                    <span asp-validation-for="Description" class="text-danger d-block mt-1"></span>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <label class="col-sm-3 col-form-label">Thứ tự hiển thị</label>
+                <div class="col-sm-3">
+                    <input type="number" asp-for="DisplayOrder" class="form-control" min="1" />
+                </div>
+            </div>
+
+            <div class="row mb-2">
+                <label class="col-sm-3 col-form-label">Chế độ hiển thị</label>
+                <div class="col-sm-9 pt-2">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" asp-for="IsHidden" type="checkbox" />
+                        <label class="form-check-label" for="IsHidden">Ẩn ảnh này đối với khách hàng</label>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewLibraryPhoto(input) {
+            if (!input.files || !input.files[0]) return;
+            document.getElementById('removePhoto').value = 'false';
+            document.getElementById('imgPreview').src = window.URL.createObjectURL(input.files[0]);
+        }
+
+        function removeLibraryPhoto() {
+            document.getElementById('removePhoto').value = 'true';
+            document.getElementById('imgPreview').src = '@Url.Content("~/images/products/nophoto.png")';
+            const fileInput = document.querySelector("input[name='uploadPhoto']");
+            if (fileInput) fileInput.value = '';
+        }
+    </script>
+}

@@ -1,0 +1,26 @@
+﻿@model OrderViewInfo
+@{
+    Layout = null;
+}
+<form method="post" action="@Url.Action("Delete", "Order", new { id = Model.OrderID })">
+    <div class="modal-header text-bg-danger">
+        <strong class="modal-title">Xóa đơn hàng</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+
+    <div class="modal-body">
+        <input type="hidden" name="id" value="@Model.OrderID" />
+        <div class="alert alert-danger d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            Bạn có chắc chắn muốn xóa đơn hàng <b>#@Model.OrderID</b> không?
+        </div>
+        <div class="small text-muted">Chỉ nên xóa đơn hàng mới, đã hủy hoặc bị từ chối.</div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Xóa đơn hàng
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+    </div>
+</form>

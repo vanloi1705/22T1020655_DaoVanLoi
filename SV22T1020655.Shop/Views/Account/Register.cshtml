@@ -1,0 +1,63 @@
+﻿@model SV22T1020655.Models.Partner.Customer
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div class="auth-wrapper">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="auth-card shadow-lg">
+                <div class="text-center mb-4">
+                    <span class="hero-badge">Create Account</span>
+                    <h1 class="h3 mt-3">Đăng ký tài khoản khách hàng</h1>
+                    <p class="text-muted mb-0">Tạo tài khoản mới để mua hàng, theo dõi đơn hàng và cập nhật thông tin cá nhân.</p>
+                </div>
+                @Html.ValidationSummary(false, "", new { @class = "alert alert-danger" })
+                <form asp-action="Register" method="post" class="row g-3" autocomplete="off">
+                    <div class="col-md-6">
+                        <label class="form-label">Họ tên khách hàng</label>
+                        <input class="form-control" name="CustomerName" value="@Model.CustomerName" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" type="email" name="Email" value="@Model.Email" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Số điện thoại</label>
+                        <input class="form-control" name="Phone" value="@Model.Phone" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Tỉnh / Thành phố</label>
+                        <select name="Province" class="form-select">
+                            <option value="">-- Chọn tỉnh/thành --</option>
+                            @foreach (var item in ViewBag.Provinces)
+                            {
+                                <option value="@item.ProvinceName" selected="@(item.ProvinceName == Model.Province)">@item.ProvinceName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Địa chỉ</label>
+                        <input class="form-control" name="Address" value="@Model.Address" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Mật khẩu</label>
+                        <input class="form-control" type="password" name="Password" required minlength="6" pattern="\d{6,}" inputmode="numeric" autocomplete="new-password" />
+                        <small class="text-muted">Mật khẩu chỉ gồm số và tối thiểu 6 chữ số.</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Xác nhận mật khẩu</label>
+                        <input class="form-control" type="password" name="ConfirmPassword" required minlength="6" pattern="\d{6,}" inputmode="numeric" autocomplete="new-password" />
+                    </div>
+                    <div class="col-12 d-grid">
+                        <button class="btn btn-primary btn-lg" type="submit">Hoàn tất đăng ký</button>
+                    </div>
+                </form>
+                <div class="text-center mt-4 text-muted">
+                    Đã có tài khoản?
+                    <a asp-action="Login" class="fw-semibold text-decoration-none">Đăng nhập ngay</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,26 @@
+﻿@model OrderViewInfo
+@{
+    Layout = null;
+}
+<form method="post" action="@Url.Action("Reject", "Order", new { id = Model.OrderID })">
+    @Html.AntiForgeryToken()
+    <div class="modal-header text-bg-danger">
+        <strong class="modal-title">Từ chối đơn hàng</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+
+    <div class="modal-body">
+        <input type="hidden" name="id" value="@Model.OrderID" />
+        <div class="alert alert-danger d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            Bạn có chắc chắn muốn từ chối đơn hàng <b>#@Model.OrderID</b> không?
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-x-circle"></i> Từ chối đơn hàng
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+    </div>
+</form>

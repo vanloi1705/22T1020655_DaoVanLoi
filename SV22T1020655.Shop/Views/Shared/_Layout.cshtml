@@ -1,0 +1,148 @@
+﻿@using Microsoft.AspNetCore.Http
+@using System.Security.Claims
+@using System.Text.Json
+
+@{
+    var userId = User?.FindFirst("UserId")?.Value;
+    var cartKey = string.IsNullOrWhiteSpace(userId) ? "Guest_Cart" : $"Cart_{userId}";
+    var sessionData = Context.Session.GetString(cartKey);
+
+    int cartCount = 0;
+    if (!string.IsNullOrWhiteSpace(sessionData))
+    {
+        try
+        {
+            var cart = JsonSerializer.Deserialize<List<SV22T1020655.Shop.Models.CartItem>>(sessionData);
+            cartCount = cart?.Sum(x => x.Quantity) ?? 0;
+        }
+        catch
+        {
+            cartCount = 0;
+        }
+    }
+
+    var isAuthenticated = User?.Identity?.IsAuthenticated ?? false;
+    var displayName = User?.FindFirst("DisplayName")?.Value;
+    var userName = string.IsNullOrWhiteSpace(displayName) ? (User?.Identity?.Name ?? "Tài khoản") : displayName;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Đào Văn Lợi Shop</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="shop-header sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-3" asp-controller="Home" asp-action="Index">
+                    <div class="brand-logo">
+                        <i class="bi bi-bag-heart"></i>
+                    </div>
+                    <div class="brand-text">
+                        <div class="brand-name">Đào Văn Lợi Shop</div>
+                        <div class="brand-subtitle">Mua sắm nhanh - giao diện hiện đại</div>
+                    </div>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav ms-lg-4 me-auto align-items-lg-center">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Product" asp-action="Index">Sản phẩm</a>
+                        </li>
+                    </ul>
+
+                    <form class="d-flex header-search me-lg-3" method="get" asp-controller="Product" asp-action="Index">
+                        <input class="form-control search-input" type="text" name="searchValue" placeholder="Tìm tên sản phẩm..." />
+                        <button class="btn btn-primary search-btn" type="submit">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+
+                    <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                        <a asp-controller="Cart" asp-action="Index" class="btn btn-light cart-btn position-relative">
+                            <i class="bi bi-cart3"></i>
+                            <span class="cart-badge">@cartCount</span>
+                        </a>
+
+                        @if (isAuthenticated)
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-outline-dark rounded-pill px-3 dropdown-toggle" data-bs-toggle="dropdown">
+                                    @userName
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                            <i class="bi bi-person-circle me-2"></i>Tài khoản
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Order" asp-action="History">
+                                            <i class="bi bi-receipt me-2"></i>Đơn hàng của tôi
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-dark rounded-pill px-4">Đăng nhập</a>
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-primary rounded-pill px-4">Đăng ký</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-wrapper">
+        <div class="container py-4 py-lg-5">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="shop-footer border-top">
+        <div class="container py-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-6">
+                    <h5 class="mb-2">Đào Văn Lợi Shop</h5>
+                    <p class="text-muted mb-0">
+                        Website bán hàng dành cho khách hàng với đầy đủ chức năng:
+                        tìm kiếm, xem chi tiết, giỏ hàng, đặt hàng và theo dõi đơn hàng.
+                    </p>
+                </div>
+                <div class="col-lg-6 text-lg-end">
+                    <div class="footer-badges">
+                        <span>Giao diện gọn gàng</span>
+                        <span>Ảnh sản phẩm rõ ràng</span>
+                        <span>Đặt hàng nhanh chóng</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

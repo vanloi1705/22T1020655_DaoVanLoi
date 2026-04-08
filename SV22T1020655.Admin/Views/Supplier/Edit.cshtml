@@ -1,0 +1,71 @@
+﻿@model SV22T1020655.Models.Partner.Supplier
+
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i> Lưu dữ liệu
+    </button>
+    <a href="~/Supplier/Index" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0">@ViewBag.Title</h5>
+            </div>
+
+            <div class="card-body">
+                <form id="formEdit" action="~/Supplier/SaveData" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="SupplierID" value="@Model.SupplierID" />
+
+                    @Html.ValidationMessage("Error", new { @class = "text-danger d-block mb-3" })
+
+                    <div class="mb-3">
+                        <label class="form-label">Tên nhà cung cấp</label>
+                        <input type="text" name="SupplierName" value="@Model.SupplierName" class="form-control" autofocus />
+                        @Html.ValidationMessage("SupplierName", new { @class = "text-danger d-block mt-1" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tên giao dịch</label>
+                        <input type="text" name="ContactName" value="@Model.ContactName" class="form-control" />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Điện thoại</label>
+                            <input type="tel" name="Phone" value="@Model.Phone" class="form-control" />
+                            @Html.ValidationMessage("Phone", new { @class = "text-danger d-block mt-1" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="Email" value="@Model.Email" class="form-control" />
+                            @Html.ValidationMessage("Email", new { @class = "text-danger d-block mt-1" })
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Địa chỉ</label>
+                        <textarea class="form-control" name="Address" rows="3">@Model.Address</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tỉnh / Thành</label>
+                        <select class="form-select" name="Province">
+                            <option value="">-- Chọn tỉnh / thành --</option>
+                            @foreach (var p in SV22T1020655.BusinessLayers.DictionaryDataService.ListProvincesAsync().Result)
+                            {
+                                <option value="@p.ProvinceName" selected="@(p.ProvinceName == Model.Province)">@p.ProvinceName</option>
+                            }
+                        </select>
+                        @Html.ValidationMessage("Province", new { @class = "text-danger d-block mt-1" })
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

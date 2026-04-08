@@ -1,0 +1,22 @@
+﻿@{
+    ViewBag.Title = "Không có quyền sử dụng chức năng";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-danger shadow-sm mt-3">
+            <div class="card-header bg-danger text-white">
+                <strong>Thông báo quyền truy cập</strong>
+            </div>
+            <div class="card-body">
+                <h5 class="text-danger mb-3">Bạn không có quyền sử dụng chức năng này!</h5>
+                <p class="mb-0">Vui lòng liên hệ Quản trị hệ thống.</p>
+            </div>
+            <div class="card-footer bg-white">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                    Về trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

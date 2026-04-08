@@ -1,0 +1,120 @@
+﻿@model SV22T1020655.Models.Catalog.Product
+@{
+    ViewData["Title"] = Model.ProductName;
+    var photos = ViewBag.Photos as List<SV22T1020655.Models.Catalog.ProductPhoto> ?? new();
+    var attributes = ViewBag.Attributes as List<SV22T1020655.Models.Catalog.ProductAttribute> ?? new();
+    var mainImage = string.IsNullOrWhiteSpace(Model.Photo) ? "nophoto.png" : Model.Photo;
+}
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-6">
+        <div class="product-gallery-card">
+            <div class="main-image-wrap">
+                <img src="~/images/products/@mainImage" id="mainProductImage" alt="@Model.ProductName" class="detail-main-image" />
+            </div>
+
+            @if (photos.Any())
+            {
+                <div class="thumb-list">
+                    <button type="button" class="thumb-item active" onclick="changeMainImage('/images/products/@mainImage', this)">
+                        <img src="~/images/products/@mainImage" alt="@Model.ProductName" />
+                    </button>
+
+                    @foreach (var item in photos)
+                    {
+                        if (!string.IsNullOrWhiteSpace(item.Photo))
+                        {
+                            <button type="button" class="thumb-item" onclick="changeMainImage('/images/products/@item.Photo', this)">
+                                <img src="~/images/products/@item.Photo" alt="@Model.ProductName" />
+                            </button>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="product-detail-info">
+            <div class="mb-2 text-muted">Mã sản phẩm: #@Model.ProductID</div>
+            <h1 class="detail-title">@Model.ProductName</h1>
+            <div class="detail-price">@($"{Model.Price:N0} đ")</div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ProductDescription))
+            {
+                <div class="detail-description">
+                    @Model.ProductDescription
+                </div>
+            }
+
+            <form id="addToCartForm" class="buy-box">
+                <input type="hidden" name="productID" value="@Model.ProductID" />
+
+                <div class="mb-3">
+                    <label class="form-label">Số lượng</label>
+                    <input type="number" name="quantity" value="1" min="1" class="form-control quantity-input" />
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-cart-plus me-2"></i>Thêm vào giỏ
+                    </button>
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-outline-dark btn-lg px-4">
+                        Quay lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (attributes.Any())
+{
+    <section class="section-block mt-4">
+        <div class="detail-section-card">
+            <h3 class="mb-3">Thông số / thuộc tính sản phẩm</h3>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <tbody>
+                        @foreach (var item in attributes)
+                        {
+                            <tr>
+                                <th style="width: 260px;">@item.AttributeName</th>
+                                <td>@item.AttributeValue</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        function changeMainImage(src, element) {
+            document.getElementById('mainProductImage').src = src;
+            document.querySelectorAll('.thumb-item').forEach(x => x.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        document.getElementById('addToCartForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const formData = new URLSearchParams(new FormData(this));
+
+            const response = await fetch('/Cart/AddToCartAjax', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                },
+                body: formData
+            });
+
+            const result = await response.json();
+            if (!result.success) return;
+
+            const badge = document.querySelector('.cart-badge');
+            if (badge) badge.textContent = result.cartCount;
+        });
+    </script>
+}

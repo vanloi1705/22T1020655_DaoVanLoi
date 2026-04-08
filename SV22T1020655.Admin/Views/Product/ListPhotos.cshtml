@@ -1,0 +1,75 @@
+﻿@model List<ProductPhoto>
+@{
+    int productID = ViewBag.ProductID;
+}
+
+<div class="card card-outline card-info mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-images me-2"></i>
+            Thư viện ảnh
+        </h5>
+
+        <a href="~/Product/CreatePhoto/@productID" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            Thêm ảnh
+        </a>
+    </div>
+
+    <div class="card-body p-0">
+        @if (Model == null || !Model.Any())
+        {
+            <div class="p-4 text-muted">Chưa có ảnh nào.</div>
+        }
+        else
+        {
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 100px;">Ảnh</th>
+                        <th>Mô tả</th>
+                        <th style="width: 120px;">Thứ tự</th>
+                        <th style="width: 140px;">Hiển thị</th>
+                        <th style="width: 120px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderBy(x => x.DisplayOrder))
+                    {
+                        var photo = string.IsNullOrWhiteSpace(item.Photo) ? "nophoto.png" : item.Photo;
+                        <tr>
+                            <td class="text-center">
+                                <img src="~/images/products/@photo"
+                                     class="img-thumbnail"
+                                     style="max-width:70px; max-height:70px; object-fit:cover;"
+                                     onerror="this.src='@Url.Content("~/images/products/nophoto.png")'" />
+                            </td>
+                            <td>@item.Description</td>
+                            <td class="text-center">@item.DisplayOrder</td>
+                            <td class="text-center">
+                                @if (item.IsHidden)
+                                {
+                                    <span class="badge bg-secondary">Ẩn</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Hiện</span>
+                                }
+                            </td>
+                            <td class="text-nowrap text-center">
+                                <a href="~/Product/EditPhoto/@productID?photoId=@item.PhotoID"
+                                   class="btn btn-sm btn-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="~/Product/DeletePhoto/@productID?photoId=@item.PhotoID"
+                                   class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

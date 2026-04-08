@@ -1,0 +1,136 @@
+﻿@model SV22T1020655.Models.HR.Employee
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i>
+        Lưu dữ liệu
+    </button>
+    <a href="~/Employee/Index" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+@{
+    var photo = string.IsNullOrWhiteSpace(Model.Photo) ? "nophoto.png" : Model.Photo;
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-person-badge me-2"></i>
+                    Thông tin nhân viên
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form id="formEdit" method="post" enctype="multipart/form-data" action="~/Employee/SaveData">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="EmployeeID" />
+                    <input type="hidden" asp-for="Photo" />
+                    <input type="hidden" id="removePhoto" name="removePhoto" value="false" />
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Họ và tên</label>
+                        <div class="col-sm-5">
+                            <input type="text" asp-for="FullName" class="form-control" autofocus />
+                            <span class="text-danger" asp-validation-for="FullName"></span>
+                        </div>
+                        <label class="col-sm-2 col-form-label text-end">Ngày sinh</label>
+                        <div class="col-sm-2">
+                            <input type="date"
+                                   name="BirthDate"
+                                   value="@(Model.BirthDate?.ToString("yyyy-MM-dd"))"
+                                   class="form-control" />
+                            <span class="text-danger" asp-validation-for="BirthDate"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Địa chỉ</label>
+                        <div class="col-sm-9">
+                            <textarea class="form-control" asp-for="Address" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Điện thoại</label>
+                        <div class="col-sm-2">
+                            <input type="tel" asp-for="Phone" class="form-control" />
+                        </div>
+                        <label class="col-sm-1 col-form-label text-end">Email</label>
+                        <div class="col-sm-6">
+                            <input type="email" asp-for="Email" class="form-control" />
+                            <span class="text-danger" asp-validation-for="Email"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Ảnh</label>
+                        <div class="col-sm-9">
+                            <input type="file"
+                                   name="uploadPhoto"
+                                   id="uploadPhoto"
+                                   class="form-control"
+                                   accept="image/*"
+                                   onchange="previewEmployeePhoto(this)" />
+
+                            <div class="mt-3 d-flex align-items-start gap-3 flex-wrap">
+                                <img id="imgPreview"
+                                     src="~/images/employees/@photo"
+                                     class="img-thumbnail"
+                                     style="width:180px;height:180px;object-fit:cover;" />
+
+                                <div class="d-flex flex-column gap-2">
+                                    <button type="button" class="btn btn-outline-danger" onclick="removeEmployeePhoto()">
+                                        <i class="bi bi-trash"></i>
+                                        Gỡ ảnh
+                                    </button>
+                                    <small class="text-muted">
+                                        Có thể chọn ảnh mới hoặc gỡ ảnh hiện tại về ảnh mặc định.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Trạng thái</label>
+                        <div class="col-sm-9">
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" asp-for="IsWorking" type="checkbox" id="IsWorking" />
+                                <label class="form-check-label" for="IsWorking">Đang làm việc</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-sm-9 offset-3">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewEmployeePhoto(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            document.getElementById('removePhoto').value = 'false';
+            const preview = document.getElementById('imgPreview');
+            preview.src = URL.createObjectURL(file);
+        }
+
+        function removeEmployeePhoto() {
+            document.getElementById('removePhoto').value = 'true';
+            document.getElementById('uploadPhoto').value = '';
+            document.getElementById('imgPreview').src = '@Url.Content("~/images/employees/nophoto.png")';
+        }
+    </script>
+}

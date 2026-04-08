@@ -1,0 +1,98 @@
+﻿@model SV22T1020655.Shop.Models.ProfileViewModel
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+
+<div class="section-title-row mb-4">
+    <div>
+        <h2>Quản lý thông tin cá nhân</h2>
+        <p class="text-muted mb-0">Cập nhật hồ sơ cá nhân và đổi mật khẩu tài khoản.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="content-card h-100">
+            <h4 class="mb-3">Thông tin hồ sơ</h4>
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success">@TempData["Message"]</div>
+            }
+            @Html.ValidationSummary(false, "", new { @class = "alert alert-danger" })
+            <form asp-action="UpdateProfile" method="post" class="row g-3">
+                <input type="hidden" name="CustomerID" value="@Model.Customer.CustomerID" />
+                <div class="col-md-6">
+                    <label class="form-label">Họ tên khách hàng</label>
+                    <input class="form-control" name="CustomerName" value="@Model.Customer.CustomerName" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Tên giao dịch</label>
+                    <input class="form-control" name="ContactName" value="@Model.Customer.ContactName" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input class="form-control" value="@Model.Customer.Email" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Số điện thoại</label>
+                    <input class="form-control" name="Phone" value="@Model.Customer.Phone" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Tỉnh / Thành</label>
+                    <select name="Province" class="form-select">
+                        <option value="">-- Chọn tỉnh/thành --</option>
+                        @foreach (var p in Model.Provinces)
+                        {
+                            <option value="@p.ProvinceName" selected="@(p.ProvinceName == Model.Customer.Province)">@p.ProvinceName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Địa chỉ</label>
+                    <input class="form-control" name="Address" value="@Model.Customer.Address" />
+                </div>
+                <div class="col-12 d-grid d-md-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Lưu thông tin</button>
+                    <a asp-controller="Order" asp-action="History" class="btn btn-outline-dark">Xem lịch sử mua hàng</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="content-card h-100">
+            <h4 class="mb-3">Đổi mật khẩu</h4>
+            <form id="change-password-form" asp-action="ChangePassword" method="post" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Mật khẩu cũ</label>
+                    <input type="password" name="oldPassword" class="form-control" required />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Mật khẩu mới</label>
+                    <input type="password" name="newPassword" class="form-control" required minlength="6" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Xác nhận mật khẩu mới</label>
+                    <input type="password" name="confirmPassword" class="form-control" required minlength="6" />
+                </div>
+                <div class="col-12 d-grid">
+                    <button class="btn btn-outline-danger" type="submit">Cập nhật mật khẩu</button>
+                </div>
+            </form>
+            <div id="password-message" class="mt-3"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('#change-password-form').on('submit', function (e) {
+            e.preventDefault();
+            const form = $(this);
+            $.post(form.attr('action'), form.serialize(), function (res) {
+                const css = res.success ? 'alert alert-success' : 'alert alert-danger';
+                $('#password-message').html(`<div class="${css}">${res.message}</div>`);
+                if (res.success) form[0].reset();
+            });
+        });
+    </script>
+}

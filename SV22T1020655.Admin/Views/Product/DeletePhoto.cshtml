@@ -1,0 +1,65 @@
+﻿@model ProductPhoto
+
+@section PageToolBar {
+    <button type="submit" form="formDeletePhoto" class="btn btn-danger">
+        <i class="bi bi-trash me-1"></i>
+        Xóa ảnh
+    </button>
+
+    <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+@{
+    var photo = string.IsNullOrWhiteSpace(Model.Photo) ? "nophoto.png" : Model.Photo;
+}
+
+<div class="card card-outline card-danger">
+    <div class="card-header">
+        <h4 class="mb-0">Xóa ảnh mặt hàng</h4>
+    </div>
+
+    <div class="card-body">
+        <form id="formDeletePhoto" method="post" action="~/Product/DeletePhoto">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="PhotoID" />
+            <input type="hidden" asp-for="ProductID" />
+            <input type="hidden" asp-for="Photo" />
+            <input type="hidden" asp-for="Description" />
+            <input type="hidden" asp-for="DisplayOrder" />
+            <input type="hidden" asp-for="IsHidden" />
+
+            <div class="alert alert-warning">
+                Bạn có chắc chắn muốn xóa ảnh này không?
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <img src="~/images/products/@photo"
+                         class="img-thumbnail"
+                         style="width:170px; height:170px; object-fit:contain;"
+                         onerror="this.src='@Url.Content("~/images/products/nophoto.png")'" />
+                </div>
+
+                <div class="col-md-9">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mô tả ảnh</label>
+                        <div>@Model.Description</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Thứ tự hiển thị</label>
+                        <div>@Model.DisplayOrder</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Trạng thái</label>
+                        <div>@(Model.IsHidden ? "Ẩn" : "Hiện")</div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

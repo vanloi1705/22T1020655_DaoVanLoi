@@ -1,0 +1,376 @@
+﻿@model SV22T1020655.Admin.Models.DashboardViewModel
+@using SV22T1020655.Models.Sales
+@{
+    ViewBag.Title = "Trang chủ";
+
+    string GetStatusClass(OrderStatusEnum status)
+    {
+        return status switch
+        {
+            OrderStatusEnum.New => "badge bg-danger",
+            OrderStatusEnum.Accepted => "badge bg-primary",
+            OrderStatusEnum.Shipping => "badge bg-warning text-dark",
+            OrderStatusEnum.Completed => "badge bg-success",
+            OrderStatusEnum.Cancelled => "badge bg-secondary",
+            OrderStatusEnum.Rejected => "badge bg-dark",
+            _ => "badge bg-secondary"
+        };
+    }
+
+    string GetStatusText(OrderViewInfo item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.StatusDescription))
+        {
+            return item.StatusDescription;
+        }
+
+        return item.Status switch
+        {
+            OrderStatusEnum.New => "Đang chờ duyệt",
+            OrderStatusEnum.Accepted => "Đã duyệt",
+            OrderStatusEnum.Shipping => "Chờ giao hàng",
+            OrderStatusEnum.Completed => "Hoàn tất",
+            OrderStatusEnum.Cancelled => "Đã hủy",
+            OrderStatusEnum.Rejected => "Bị từ chối",
+            _ => "Không xác định"
+        };
+    }
+
+    var monthlyLabels = Model.MonthlyRevenue.Select(x => x.MonthText).ToList();
+    var monthlyValues = Model.MonthlyRevenue.Select(x => x.Revenue).ToList();
+}
+
+<style>
+    .dashboard-small-box {
+        border-radius: 8px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        min-height: 122px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.18);
+    }
+
+        .dashboard-small-box .inner {
+            padding: 16px 18px;
+        }
+
+        .dashboard-small-box h3 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 6px 0 0 0;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .dashboard-small-box p {
+            font-size: 15px;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .dashboard-small-box .icon {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            font-size: 56px;
+            line-height: 1;
+            opacity: .35;
+        }
+
+    .dashboard-box-warning {
+        background: #f4b400;
+    }
+
+    .dashboard-box-success {
+        background: #1f8f52;
+    }
+
+    .dashboard-box-info {
+        background: #f4b400;
+        color: #212529;
+    }
+
+    .dashboard-box-danger {
+        background: #dc3545;
+    }
+
+    .dashboard-card {
+        background: #fff;
+        border-radius: 6px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.16);
+        margin-bottom: 15px;
+        border-top: 3px solid #dee2e6;
+    }
+
+        .dashboard-card.dashboard-border-success {
+            border-top-color: #1f8f52;
+        }
+
+        .dashboard-card.dashboard-border-info {
+            border-top-color: #17c0eb;
+        }
+
+        .dashboard-card.dashboard-border-primary {
+            border-top-color: #0d6efd;
+        }
+
+    .dashboard-card-header {
+        padding: 12px 16px;
+        border-bottom: 1px solid #e9ecef;
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+        .dashboard-card-header i {
+            margin-right: 8px;
+            color: #6c757d;
+        }
+
+    .dashboard-card-body {
+        padding: 14px 16px;
+    }
+
+    .top-product-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+        .top-product-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid #f1f1f1;
+            font-size: 16px;
+        }
+
+            .top-product-list li:last-child {
+                border-bottom: none;
+            }
+
+    .top-product-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding-right: 10px;
+    }
+
+    .top-product-badge {
+        min-width: 42px;
+        text-align: center;
+        border-radius: 6px;
+        font-size: 14px;
+        padding: 4px 8px;
+        background: #198754;
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .order-table th, .order-table td {
+        vertical-align: middle !important;
+    }
+
+    .order-table thead th {
+        font-size: 16px;
+    }
+
+    .order-table tbody td {
+        font-size: 15px;
+    }
+
+    .dashboard-empty {
+        color: #6c757d;
+        text-align: center;
+        padding: 30px 10px;
+    }
+</style>
+
+<div class="row">
+    <div class="col-lg-3 col-md-6 col-12">
+        <div class="dashboard-small-box dashboard-box-warning">
+            <div class="inner">
+                <p>Doanh thu hôm nay</p>
+                <h3>@Model.TodayRevenue.ToString("N0") đ</h3>
+            </div>
+            <div class="icon"><i class="bi bi-currency-dollar"></i></div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 col-12">
+        <div class="dashboard-small-box dashboard-box-success">
+            <div class="inner">
+                <p>Đơn hàng</p>
+                <h3>@Model.TotalOrders</h3>
+            </div>
+            <div class="icon"><i class="bi bi-receipt"></i></div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 col-12">
+        <div class="dashboard-small-box dashboard-box-info">
+            <div class="inner">
+                <p>Khách hàng</p>
+                <h3>@Model.TotalCustomers</h3>
+            </div>
+            <div class="icon"><i class="bi bi-people"></i></div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 col-12">
+        <div class="dashboard-small-box dashboard-box-danger">
+            <div class="inner">
+                <p>Sản phẩm</p>
+                <h3>@Model.TotalProducts</h3>
+            </div>
+            <div class="icon"><i class="bi bi-box-seam"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="dashboard-card dashboard-border-success">
+            <div class="dashboard-card-header">
+                <i class="bi bi-bar-chart-line"></i>Doanh thu theo tháng
+            </div>
+            <div class="dashboard-card-body">
+                @if (Model.MonthlyRevenue != null && Model.MonthlyRevenue.Any())
+                {
+                    <canvas id="revenueChart" height="120"></canvas>
+                }
+                else
+                {
+                    <div class="dashboard-empty">Không có dữ liệu doanh thu.</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dashboard-card dashboard-border-info">
+            <div class="dashboard-card-header">
+                <i class="bi bi-star"></i>Top sản phẩm bán chạy
+            </div>
+            <div class="dashboard-card-body">
+                @if (Model.TopProducts != null && Model.TopProducts.Any())
+                {
+                    <ul class="top-product-list">
+                        @foreach (var item in Model.TopProducts)
+                        {
+                            <li>
+                                <span class="top-product-name" title="@item.ProductName">@item.ProductName</span>
+                                <span class="top-product-badge">@item.Quantity</span>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <div class="dashboard-empty">Chưa có dữ liệu sản phẩm bán chạy.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-card dashboard-border-primary">
+    <div class="dashboard-card-header">
+        <i class="bi bi-clock-history"></i>Đơn hàng cần xử lý
+    </div>
+    <div class="dashboard-card-body p-0">
+        @if (Model.RecentOrders != null && Model.RecentOrders.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover mb-0 order-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 180px;">Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th style="width: 160px;">Ngày</th>
+                            <th style="width: 180px;" class="text-end">Tổng tiền</th>
+                            <th style="width: 180px;">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td>@($"#DH{item.OrderID}")</td>
+                                <td>@item.CustomerName</td>
+                                <td>@item.OrderTime.ToString("dd/MM/yyyy")</td>
+                                <td class="text-end">@item.TotalAmount.ToString("N0") đ</td>
+                                <td>
+                                    <span class="@GetStatusClass(item.Status)">@GetStatusText(item)</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="dashboard-empty">Không có đơn hàng cần xử lý.</div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model.MonthlyRevenue != null && Model.MonthlyRevenue.Any())
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            (() => {
+                const ctx = document.getElementById('revenueChart');
+                if (!ctx) return;
+
+                const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(monthlyLabels));
+                const values = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(monthlyValues));
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Doanh thu (đồng)',
+                            data: values,
+                            backgroundColor: 'rgba(54, 122, 246, 0.85)',
+                            borderColor: 'rgba(54, 122, 246, 1)',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            maxBarThickness: 70
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: { boxWidth: 30 }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return ' ' + Number(context.raw).toLocaleString('vi-VN') + ' đồng';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function (value) {
+                                        return Number(value).toLocaleString('vi-VN');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            })();
+        </script>
+    }
+}
